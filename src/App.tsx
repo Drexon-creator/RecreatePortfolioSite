@@ -13,6 +13,7 @@ const timeline = [
 
 function Hero() {
   const stage = useRef<HTMLDivElement>(null)
+  const [showreelUnavailable, setShowreelUnavailable] = useState(false)
 
   function resetTilt() {
     if (stage.current) stage.current.style.removeProperty('transform')
@@ -26,6 +27,7 @@ function Hero() {
 
   function tilt(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !stage.current) return
+    if (event.target instanceof HTMLVideoElement && event.clientY >= event.target.getBoundingClientRect().bottom - 56) return
     const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - left) / width - .5
     const y = (event.clientY - top) / height - .5
@@ -43,17 +45,30 @@ function Hero() {
       <div id="wrap" onPointerMove={tilt} onPointerLeave={resetTilt} className="mt-8 w-full py-10 [perspective:1400px]">
         <div id="stage" ref={stage} className="relative aspect-[16/10] w-full [transform:rotateX(8deg)_rotateY(-8deg)] [transform-style:preserve-3d] transition-transform duration-200 ease-out motion-reduce:transition-none">
           <div data-picture-slot="" className={`${centered} absolute top-[10%] left-[12%] box-content h-[68%] w-[76%] rounded-[16px] border border-line bg-panel text-muted shadow-[0_60px_100px_rgba(139,108,255,.25)]`}>
-            Showreel cover
+            {showreelUnavailable ? 'Showreel cover' : (
+              <video
+                aria-label="Showreel"
+                className="h-full w-full rounded-[inherit] bg-page object-contain focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+                src={`${import.meta.env.BASE_URL}media/hero-showreel.mp4`}
+                poster={`${import.meta.env.BASE_URL}media/hero-showreel.webp`}
+                controls
+                playsInline
+                preload="none"
+                onError={() => setShowreelUnavailable(true)}
+              >
+                Showreel cover
+              </video>
+            )}
           </div>
-          <div aria-hidden="true" className="absolute top-0 left-0 aspect-video w-[28%] [transform:translateZ(110px)_rotateY(18deg)] [transform-style:preserve-3d]">
+          <div aria-hidden="true" className="pointer-events-none absolute top-0 left-0 aspect-video w-[28%] [transform:translateZ(110px)_rotateY(18deg)] [transform-style:preserve-3d]">
             <div className={`${centered} h-full w-full animate-float rounded-xl bg-purple font-semibold text-page max-[360px]:text-[14px] motion-reduce:animate-none`}>Thumbnail</div>
           </div>
-          <div aria-hidden="true" className="absolute top-[26%] right-0 aspect-[4/3] w-[26%] [transform:translateZ(140px)_rotateY(-20deg)] [transform-style:preserve-3d]">
+          <div aria-hidden="true" className="pointer-events-none absolute top-[26%] right-0 aspect-[4/3] w-[26%] [transform:translateZ(140px)_rotateY(-20deg)] [transform-style:preserve-3d]">
             <div className={`${centered} h-full w-full animate-float rounded-xl bg-paper font-display text-[clamp(14px,2.4vw,30px)] leading-[normal] font-semibold text-dark [animation-delay:-3s] motion-reduce:animate-none`}>
               Introducing
             </div>
           </div>
-          <div aria-hidden="true" className="absolute right-[20%] bottom-[4%] left-[20%] flex flex-col gap-2 rounded-xl border border-line bg-[#111118] p-3.5 [transform:translateZ(180px)]">
+          <div aria-hidden="true" className="pointer-events-none absolute right-[20%] bottom-[min(4%,calc(22%_-_66px))] left-[20%] flex flex-col gap-2 rounded-xl border border-line bg-[#111118] p-3.5 [transform:translateZ(180px)]">
             {timeline.map((row, index) => (
               <div className="flex gap-1" key={index}>
                 {row.map(([flex, backgroundColor]) => (

@@ -14,9 +14,15 @@
   --color-dark: #111114;
   --color-panel: #17171d;
   --animate-float: float 6s ease-in-out infinite;
+  --animate-timeline-playhead: timeline-playhead 12s linear infinite;
 
   @keyframes float {
     50% { translate: 0 -12px; }
+  }
+
+  @keyframes timeline-playhead {
+    from { translate: 3% 0; }
+    to { translate: 97% 0; }
   }
 }
 

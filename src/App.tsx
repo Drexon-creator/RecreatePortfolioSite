@@ -6,10 +6,53 @@ const cta = 'rounded-full bg-blue font-semibold text-[#06121C]'
 const centered = 'flex items-center justify-center'
 const grid = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]'
 
-const timeline = [
-  [[3, '#38A8FF'], [2, '#8B6CFF'], [4, '#38A8FF']],
-  [[1, '#3A3A44'], [5, '#2B5F8F'], [2, '#3A3A44']],
+const timelineClips = [
+  { label: 'Intro', width: 3, color: 'bg-blue' },
+  { label: 'B-roll', width: 2, color: 'bg-purple' },
+  { label: 'Outro', width: 4, color: 'bg-blue' },
 ] as const
+
+const rulerTicks = Array.from({ length: 25 }, (_, index) => index)
+const waveform = [2, 4, 6, 3, 5, 2, 4, 6, 5, 3, 2, 4, 3, 5, 7, 5, 3, 4, 6, 5, 3, 2, 4, 5, 3, 6, 7, 4, 5, 2, 3, 5, 6, 4, 2, 3]
+
+function HeroTimeline() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute right-[20%] bottom-[min(4%,calc(22%_-_66px))] left-[20%] h-[66px] rounded-xl border border-line bg-[#111118] px-3.5 pt-1 [transform:translateZ(180px)]">
+      <div className="flex h-[14px] items-center gap-2 text-xs leading-none font-medium tabular-nums text-ink">
+        <svg viewBox="0 0 12 12" className="size-3 fill-current">
+          <path d="M3 1.5 10 6 3 10.5Z" />
+        </svg>
+        <span>00:00:12:08</span>
+      </div>
+      <div className="relative mt-0.5 grid grid-rows-[6px_14px_14px] gap-[3px] overflow-hidden">
+        <div className="flex items-end justify-between border-b border-line">
+          {rulerTicks.map((index) => (
+            <span key={index} className={`w-px ${index % 4 === 0 ? 'h-full bg-muted' : 'h-[3px] bg-[#666674]'}`} />
+          ))}
+        </div>
+        <div className="flex min-w-0 gap-1">
+          {timelineClips.map(({ label, width, color }) => (
+            <div key={label} style={{ flex: width }} className={`min-w-0 overflow-hidden rounded-sm px-1 text-left text-xs leading-[14px] font-semibold whitespace-nowrap text-page ${color}`}>
+              <span className="hidden sm:inline">{label}</span>
+            </div>
+          ))}
+        </div>
+        <div className="rounded-sm bg-[#2B5F8F] px-2 py-px">
+          <svg viewBox="0 0 144 16" preserveAspectRatio="none" className="block h-full w-full stroke-[#B8DEFF]">
+            <path d="M0 8H144" strokeOpacity=".45" vectorEffect="non-scaling-stroke" />
+            {waveform.map((height, index) => (
+              <path key={index} d={`M${index * 4 + 2} ${8 - height}v${height * 2}`} vectorEffect="non-scaling-stroke" />
+            ))}
+          </svg>
+        </div>
+        <div className="absolute inset-0 translate-x-[32%] motion-safe:animate-timeline-playhead">
+          <div className="absolute inset-y-0 left-0 w-px bg-white" />
+          <div className="absolute top-0 -left-[3px] h-[6px] w-[7px] bg-white [clip-path:polygon(0_0,100%_0,100%_48%,50%_100%,0_48%)]" />
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function Showreel({ label, fallback }: { label: string; fallback: string }) {
   const [unavailable, setUnavailable] = useState(false)
@@ -75,15 +118,7 @@ function Hero() {
               Introducing
             </div>
           </div>
-          <div aria-hidden="true" className="pointer-events-none absolute right-[20%] bottom-[min(4%,calc(22%_-_66px))] left-[20%] flex flex-col gap-2 rounded-xl border border-line bg-[#111118] p-3.5 [transform:translateZ(180px)]">
-            {timeline.map((row, index) => (
-              <div className="flex gap-1" key={index}>
-                {row.map(([flex, backgroundColor]) => (
-                  <span key={flex} className="h-3.5 rounded-sm" style={{ flex, backgroundColor }} />
-                ))}
-              </div>
-            ))}
-          </div>
+          <HeroTimeline />
         </div>
       </div>
     </section>

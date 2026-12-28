@@ -11,9 +11,29 @@ const timeline = [
   [[1, '#3A3A44'], [5, '#2B5F8F'], [2, '#3A3A44']],
 ] as const
 
+function Showreel({ label, fallback }: { label: string; fallback: string }) {
+  const [unavailable, setUnavailable] = useState(false)
+
+  if (unavailable) return fallback
+
+  return (
+    <video
+      aria-label={label}
+      className="absolute inset-0 h-full w-full rounded-[inherit] bg-page object-contain focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+      src={`${import.meta.env.BASE_URL}media/hero-showreel.mp4`}
+      poster={`${import.meta.env.BASE_URL}media/hero-showreel.webp`}
+      controls
+      playsInline
+      preload="none"
+      onError={() => setUnavailable(true)}
+    >
+      {fallback}
+    </video>
+  )
+}
+
 function Hero() {
   const stage = useRef<HTMLDivElement>(null)
-  const [showreelUnavailable, setShowreelUnavailable] = useState(false)
 
   function resetTilt() {
     if (stage.current) stage.current.style.removeProperty('transform')
@@ -45,20 +65,7 @@ function Hero() {
       <div id="wrap" onPointerMove={tilt} onPointerLeave={resetTilt} className="mt-8 w-full py-10 [perspective:1400px]">
         <div id="stage" ref={stage} className="relative aspect-[16/10] w-full [transform:rotateX(8deg)_rotateY(-8deg)] [transform-style:preserve-3d] transition-transform duration-200 ease-out motion-reduce:transition-none">
           <div data-picture-slot="" className={`${centered} absolute top-[10%] left-[12%] box-content h-[68%] w-[76%] rounded-[16px] border border-line bg-panel text-muted shadow-[0_60px_100px_rgba(139,108,255,.25)]`}>
-            {showreelUnavailable ? 'Showreel cover' : (
-              <video
-                aria-label="Showreel"
-                className="h-full w-full rounded-[inherit] bg-page object-contain focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
-                src={`${import.meta.env.BASE_URL}media/hero-showreel.mp4`}
-                poster={`${import.meta.env.BASE_URL}media/hero-showreel.webp`}
-                controls
-                playsInline
-                preload="none"
-                onError={() => setShowreelUnavailable(true)}
-              >
-                Showreel cover
-              </video>
-            )}
+            <Showreel label="Showreel" fallback="Showreel cover" />
           </div>
           <div aria-hidden="true" className="pointer-events-none absolute top-0 left-0 aspect-video w-[28%] [transform:translateZ(110px)_rotateY(18deg)] [transform-style:preserve-3d]">
             <div className={`${centered} h-full w-full animate-float rounded-xl bg-purple font-semibold text-page max-[360px]:text-[14px] motion-reduce:animate-none`}>Thumbnail</div>
@@ -87,7 +94,7 @@ const groups = [
   {
     category: 'Motion',
     tiles: [
-      { cover: 'Introducing', title: 'SaaS motion exploration', style: 'bg-paper text-dark font-display text-[40px] leading-[normal] font-semibold' },
+      { cover: 'Introducing', title: 'SaaS motion exploration', showreel: true, style: 'bg-paper text-dark font-display text-[40px] leading-[normal] font-semibold' },
       { cover: '[Motion project]', title: '[Project name]', style: 'bg-[#1B1830] text-[#C9BCFF]' },
     ],
   },
@@ -128,16 +135,17 @@ function Work() {
       </div>
       {groups.map(({ category, tiles }) => {
         const thumbnails = category === 'Thumbnails'
+        const visible = filter === 'All' || filter === category
         return (
-          <div key={category} hidden={filter !== 'All' && filter !== category}>
+          <div key={category} hidden={!visible}>
             <div className={`gap-6 ${thumbnails ? grid : 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))]'}`}>
-              {tiles.map(({ cover, title, style }) => (
-                <figure key={cover} className="group [perspective:900px]">
-                  <div className={`${centered} aspect-video rounded-xl transition-[transform,box-shadow] duration-[350ms] ease-[ease] group-hover:shadow-[24px_30px_50px_rgba(56,168,255,.18)] motion-safe:group-hover:[transform:rotateX(8deg)_rotateY(-10deg)_translateY(-8px)] motion-reduce:transition-none ${style}`}>
-                    {cover}
+              {tiles.map((tile) => (
+                <figure key={tile.cover} className="group [perspective:900px]">
+                  <div className={`${centered} relative aspect-video rounded-xl transition-[transform,box-shadow] duration-[350ms] ease-[ease] group-hover:shadow-[24px_30px_50px_rgba(56,168,255,.18)] motion-safe:group-hover:[transform:rotateX(8deg)_rotateY(-10deg)_translateY(-8px)] motion-reduce:transition-none ${tile.style}`}>
+                    {'showreel' in tile && visible ? <Showreel label={tile.title} fallback={tile.cover} /> : tile.cover}
                   </div>
                   <figcaption className={`pt-3 ${thumbnails ? 'text-muted' : ''}`}>
-                    {title}{!thumbnails && <> <span className="text-muted">· {category}</span></>}
+                    {tile.title}{!thumbnails && <> <span className="text-muted">· {category}</span></>}
                   </figcaption>
                 </figure>
               ))}

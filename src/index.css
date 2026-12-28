@@ -1,13 +1,41 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: Inter, sans-serif;
+  --font-display: 'Instrument Sans', sans-serif;
+  --color-page: #0a0a0c;
+  --color-ink: #f5f5f7;
+  --color-muted: #a8a8b3;
+  --color-line: #3a3a44;
+  --color-blue: #38a8ff;
+  --color-purple: #8b6cff;
+  --color-paper: #f2f4f3;
+  --color-dark: #111114;
+  --color-panel: #17171d;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes float {
+    50% { translate: 0 -12px; }
+  }
+}
 
 @layer base {
   html {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-page font-sans text-ink;
+  }
+
+  a:hover {
+    opacity: .8;
   }
 
   :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
-    outline: 2px solid currentColor;
+    outline: 2px solid var(--color-blue);
     outline-offset: 2px;
   }
 

@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Showcases creative work in motion, video, and thumbnails, helping visitors browse a responsive portfolio with interactive 3D visuals and category filters.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

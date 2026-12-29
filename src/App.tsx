@@ -89,12 +89,16 @@ function Hero() {
   }, [])
 
   function tilt(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !stage.current) return
+    if (!event.isPrimary || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !stage.current) return
     if (event.target instanceof HTMLVideoElement && event.clientY >= event.target.getBoundingClientRect().bottom - 56) return
     const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
-    const x = (event.clientX - left) / width - .5
-    const y = (event.clientY - top) / height - .5
+    const x = Math.min(1, Math.max(0, (event.clientX - left) / width)) - .5
+    const y = Math.min(1, Math.max(0, (event.clientY - top) / height)) - .5
     stage.current.style.transform = `rotateX(${-y * 18}deg) rotateY(${x * 24}deg)`
+  }
+
+  function releaseTilt(event: PointerEvent<HTMLDivElement>) {
+    if (event.isPrimary && event.pointerType !== 'mouse') resetTilt()
   }
 
   return (
@@ -105,7 +109,14 @@ function Hero() {
       </h1>
       <p className="max-w-[520px] text-[18px] text-muted">Helping creators turn ideas into engaging content.</p>
       <a href="#work" className={`${cta} px-7 py-3.5`}>See the work</a>
-      <div id="wrap" onPointerMove={tilt} onPointerLeave={resetTilt} className="mt-8 w-full py-10 [perspective:1400px]">
+      <div
+        id="wrap"
+        onPointerMove={tilt}
+        onPointerLeave={resetTilt}
+        onPointerUp={releaseTilt}
+        onPointerCancel={resetTilt}
+        className="mt-8 w-full py-10 [touch-action:pan-y_pinch-zoom] [perspective:1400px]"
+      >
         <div id="stage" ref={stage} className="relative aspect-[16/10] w-full [transform:rotateX(8deg)_rotateY(-8deg)] [transform-style:preserve-3d] transition-transform duration-200 ease-out motion-reduce:transition-none">
           <div data-picture-slot="" className={`${centered} absolute top-[10%] left-[12%] box-content h-[68%] w-[76%] rounded-[16px] border border-line bg-panel text-muted shadow-[0_60px_100px_rgba(139,108,255,.25)]`}>
             <Showreel label="Showreel" fallback="Showreel cover" />
